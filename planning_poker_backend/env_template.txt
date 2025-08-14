@@ -1,0 +1,21 @@
+# 复制此文件为 .env 并修改配置值
+
+# 数据库配置
+DB_HOST=localhost
+DB_PORT=3306
+DB_USER=planning_poker
+DB_PASSWORD=your_secure_password
+DB_NAME=planning_poker
+
+# 服务器配置
+HOST=0.0.0.0
+PORT=8000
+
+# 安全配置 - 请务必修改为安全的密钥
+SECRET_KEY=your-super-secret-key-change-this-in-production
+
+# 日志级别
+LOG_LEVEL=INFO
+
+# 生产环境标识
+ENVIRONMENT=production

@@ -1,0 +1,68 @@
+version: '3.8'
+
+services:
+  # MySQL数据库
+  mysql:
+    image: mysql:8.0
+    container_name: planning_poker_mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root_password
+      MYSQL_DATABASE: planning_poker
+      MYSQL_USER: planning_poker
+      MYSQL_PASSWORD: secure_password
+    volumes:
+      - mysql_data:/var/lib/mysql
+    ports:
+      - "3306:3306"
+    restart: unless-stopped
+    networks:
+      - planning_poker_network
+
+  # FastAPI后端
+  backend:
+    build: 
+      context: ./planning_poker_backend
+      dockerfile: Dockerfile
+    container_name: planning_poker_backend
+    environment:
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USER: planning_poker
+      DB_PASSWORD: secure_password
+      DB_NAME: planning_poker
+      HOST: 0.0.0.0
+      PORT: 8000
+      SECRET_KEY: your-super-secret-key-change-this
+    ports:
+      - "8000:8000"
+    depends_on:
+      - mysql
+    restart: unless-stopped
+    networks:
+      - planning_poker_network
+    volumes:
+      - ./planning_poker_backend:/app
+
+  # Nginx反向代理
+  nginx:
+    image: nginx:alpine
+    container_name: planning_poker_nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf
+      - ./scrum_poker_app/build/web:/usr/share/nginx/html
+      - ./ssl:/etc/nginx/ssl  # SSL证书目录 (可选)
+    depends_on:
+      - backend
+    restart: unless-stopped
+    networks:
+      - planning_poker_network
+
+volumes:
+  mysql_data:
+
+networks:
+  planning_poker_network:
+    driver: bridge
